@@ -1,0 +1,5 @@
+__pycache__/
+*.xlsx
+*.pdf
+*ledger*.json
+*review*.json
