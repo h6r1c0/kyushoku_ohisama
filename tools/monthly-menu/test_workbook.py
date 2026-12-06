@@ -2,6 +2,8 @@ import sys,tempfile,pathlib,datetime
 from openpyxl import load_workbook
 from workbook_write import write_month
 from generate import generate
+from run_month import run
+from workbook_input import read_evaluations
 import subprocess
 source=sys.argv[1];template=sys.argv[2]
 def snapshot(s):
@@ -14,3 +16,8 @@ with tempfile.TemporaryDirectory() as td:
   assert all(snapshot(old[s])==snapshot(new[s]) for s in old.sheetnames)
   pdf=out.with_suffix('.pdf');generate(template,pdf,y,m,d['days']);subprocess.run([sys.executable,str(pathlib.Path(__file__).with_name('verify_geometry.py')),str(pdf)],check=True)
   print('PASS',y,m,'existing sheets unchanged in checked properties; roundtrip; PDF geometry')
+ # Older, existing evaluation comments and circles must survive PDF generation.
+ evaluation_pdf=pathlib.Path(td)/'oct-evaluations.pdf'
+ run(source,template,2026,10,evaluation_pdf)
+ assert any(x['comment'] and any(x['marks']) for x in read_evaluations(source,2026,10).values())
+ print('PASS: October existing evaluation comments and marks retained in PDF')
